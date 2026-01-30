@@ -1,4 +1,4 @@
-package ca.cal.al420445;
+package com.cal;
 
 import org.h2.jdbc.JdbcSQLSyntaxErrorException;
 

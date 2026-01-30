@@ -1,4 +1,4 @@
-package ca.cal.al420445;
+package com.cal;
 
 import org.h2.tools.Server;
 
@@ -11,6 +11,6 @@ public class TcpServer {
         System.out.println("Tcp server start: " + tcpServer.start());
         System.out.println(tcpServer.getStatus() + " " +
                            tcpServer.getPort());
-        System.out.println("jdbc:h2:tcp://localhost:9092/mem:exerciceJdbc");
+        System.out.println("jdbc:h2:tcp://localhost:9092/mem:exercicejdbc");
     }
 }
