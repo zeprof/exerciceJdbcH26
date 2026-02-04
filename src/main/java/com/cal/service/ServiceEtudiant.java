@@ -10,8 +10,12 @@ public class ServiceEtudiant {
         this.repository = repository;
     }
 
-    public void createEtudiant(long id, String studentName) {
-        Etudiant etudiant = new Etudiant(id, studentName);
-        repository.save(etudiant);
+    public void createEtudiant(int id, String nom) {
+        repository.save(new Etudiant(id, nom));
+    }
+
+    public EtudiantDto getEtudiant(int id) {
+        return repository.getEtudiant(id);
+
     }
 }

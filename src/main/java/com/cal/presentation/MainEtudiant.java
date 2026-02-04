@@ -1,19 +1,22 @@
 package com.cal.presentation;
 
+import com.cal.JDBCclass;
 import com.cal.TcpServer;
-import com.cal.persistence.RepositoryEtudiant;
+import com.cal.persistence.RepositoryEtudiantJdbc;
+import com.cal.persistence.RepositoryEtudiantMemoire;
 import com.cal.service.ServiceEtudiant;
 
 import java.sql.SQLException;
 
 public class MainEtudiant {
     static void main() throws SQLException {
-        // Setup, configuration
+        // Configuration
         TcpServer.startTcpServer();
-        RepositoryEtudiant repository = new RepositoryEtudiant();
-        ServiceEtudiant service = new ServiceEtudiant(repository);
+        JDBCclass.createDatabase();
+        ServiceEtudiant service = new ServiceEtudiant(new RepositoryEtudiantMemoire());
 
-        // Presentations
-        service.createEtudiant(1, "Loic");
+        // Application logic
+        service.createEtudiant(1, "Toto");
+        IO.println(service.getEtudiant(1));
     }
 }

@@ -1,5 +1,6 @@
 package com.cal;
 
+import com.cal.modele.Etudiant;
 import org.h2.jdbc.JdbcSQLSyntaxErrorException;
 
 import java.sql.*;
@@ -12,7 +13,7 @@ public class JDBCclass {
     static final String QUERY = "SELECT id, first, last, age FROM Registration";
 
     static final String sqlPs = "SELECT id, first, last, age FROM Registration" +
-                                        " WHERE id >= ? AND id <= ?";
+            " WHERE id >= ? AND id <= ?";
 
     //  Database credentials
     static final String USER = "sa";
@@ -30,7 +31,7 @@ public class JDBCclass {
             e.printStackTrace();
         }
     }
-    
+
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(DB_URL, USER, PASS);
     }
@@ -39,40 +40,46 @@ public class JDBCclass {
         try {
             //STEP 2: Open a connection
             System.out.println("Connecting to database...");
-            conn = DriverManager.getConnection(DB_URL,USER,PASS);
+            conn = DriverManager.getConnection(DB_URL, USER, PASS);
 
             //STEP 3: Execute a query
             System.out.println("Creating table in given database...");
             stmt = conn.createStatement();
-            String sql =  "CREATE TABLE   REGISTRATION " +
+            String sql = "CREATE TABLE   REGISTRATION " +
                     "(id INTEGER not NULL, " +
                     " first VARCHAR(255), " +
                     " last VARCHAR(255), " +
                     " age INTEGER, " +
                     " PRIMARY KEY ( id ))";
             stmt.executeUpdate(sql);
-            System.out.println("Created table in given database...");
+
+            sql = "CREATE TABLE   ETUDIANT " +
+                    "(id INTEGER not NULL, " +
+                    " nom VARCHAR(255), " +
+                    " PRIMARY KEY ( id ))";
+            stmt.executeUpdate(sql);
+            System.out.println("Created tables in given database...");
 
             // STEP 4: Clean-up environment
             stmt.close();
             conn.close();
-        } catch(JdbcSQLSyntaxErrorException e) {
+        } catch (JdbcSQLSyntaxErrorException e) {
             System.out.println("Database already exists");
-        } catch(SQLException se) {
+        } catch (SQLException se) {
             //Handle errors for JDBC
             se.printStackTrace();
-        } catch(Exception e) {
+        } catch (Exception e) {
             //Handle errors for Class.forName
             e.printStackTrace();
         } finally {
             //finally block used to close resources
-            try{
-                if(stmt!=null) stmt.close();
-            } catch(SQLException se2) {
+            try {
+                if (stmt != null) stmt.close();
+            } catch (SQLException se2) {
             } // nothing we can do
             try {
-                if(conn!=null) conn.close();
-            } catch(SQLException se){
+                if (conn != null) conn.close();
+            } catch (SQLException se) {
                 se.printStackTrace();
             } //end finally try
         } //end try
@@ -80,8 +87,8 @@ public class JDBCclass {
     }
 
     public static void dropTable() {
-        try(Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
-            Statement stmt = conn.createStatement();
+        try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+             Statement stmt = conn.createStatement();
         ) {
             String sql = "DROP TABLE REGISTRATION";
             stmt.executeUpdate(sql);
@@ -93,8 +100,8 @@ public class JDBCclass {
 
     public static void insertRecords() {
         // Open a connection
-        try(Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
-            Statement stmt = conn.createStatement();
+        try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+             Statement stmt = conn.createStatement();
         ) {
             // Execute a query
             System.out.println("Inserting records into the table...");
@@ -112,138 +119,154 @@ public class JDBCclass {
         }
     }
 
-    public static void selectRecords() {
+    public static void insertEtudiant(Etudiant etudiant) {
+            String sql = "INSERT INTO Etudiant VALUES (?, ?)";
+        try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+             PreparedStatement ps = conn.prepareStatement(sql);) {
 
-        // Open a connection
-        try(Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
-            Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery(QUERY);
-        ) {
-            while(rs.next()){
-                //Display values
-                System.out.print("ID: " + rs.getInt("id"));
-                System.out.print(", Age: " + rs.getInt("age"));
-                System.out.print(", First: " + rs.getString("first"));
-                System.out.println(", Last: " + rs.getString("last"));
-            }
-            System.out.println();
+            ps.setInt(1, etudiant.getId());
+            ps.setString(2, etudiant.getNom());
+            // Execute a query
+            System.out.println("Inserting etudiant into the table...");
+            ps.executeUpdate();
+
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
     }
 
-    public static void updateRecord() {
-        // Open a connection
-        try(Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
-            Statement stmt = conn.createStatement();
-        ) {
-            String sql = "UPDATE Registration " +
-                    "SET age = 30 WHERE id in (100, 101)";
-            stmt.executeUpdate(sql);
-            ResultSet rs = stmt.executeQuery(QUERY);
-            System.out.println("updated records");
-            while(rs.next()){
-                //Display values
-                System.out.print("ID: " + rs.getInt("id"));
-                System.out.print(", Age: " + rs.getInt("age"));
-                System.out.print(", First: " + rs.getString("first"));
-                System.out.println(", Last: " + rs.getString("last"));
+        public static void selectRecords () {
+
+            // Open a connection
+            try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+                 Statement stmt = conn.createStatement();
+                 ResultSet rs = stmt.executeQuery(QUERY);
+            ) {
+                while (rs.next()) {
+                    //Display values
+                    System.out.print("ID: " + rs.getInt("id"));
+                    System.out.print(", Age: " + rs.getInt("age"));
+                    System.out.print(", First: " + rs.getString("first"));
+                    System.out.println(", Last: " + rs.getString("last"));
+                }
+                System.out.println();
+            } catch (SQLException e) {
+                e.printStackTrace();
             }
-            System.out.println();
-            rs.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
-    }
 
-    public static void deleteRecord() {
-        // Open a connection
-        try(Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
-            Statement stmt = conn.createStatement();
-        ) {
-            String sql = "DELETE FROM Registration " +
-                    "WHERE id = 101";
-            stmt.executeUpdate(sql);
-            ResultSet rs = stmt.executeQuery(QUERY);
-            System.out.println("Deleted record");
-            while(rs.next()){
-                //Display values
-                System.out.print("ID: " + rs.getInt("id"));
-                System.out.print(", Age: " + rs.getInt("age"));
-                System.out.print(", First: " + rs.getString("first"));
-                System.out.println(", Last: " + rs.getString("last"));
+        public static void updateRecord () {
+            // Open a connection
+            try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+                 Statement stmt = conn.createStatement();
+            ) {
+                String sql = "UPDATE Registration " +
+                        "SET age = 30 WHERE id in (100, 101)";
+                stmt.executeUpdate(sql);
+                ResultSet rs = stmt.executeQuery(QUERY);
+                System.out.println("updated records");
+                while (rs.next()) {
+                    //Display values
+                    System.out.print("ID: " + rs.getInt("id"));
+                    System.out.print(", Age: " + rs.getInt("age"));
+                    System.out.print(", First: " + rs.getString("first"));
+                    System.out.println(", Last: " + rs.getString("last"));
+                }
+                System.out.println();
+                rs.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
             }
-            System.out.println();
-            rs.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
-    }
 
-    public static void whereClause() {
-        // Open a connection
-        try(Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
-            Statement stmt = conn.createStatement();) {
-
-            // Select all records having ID equal or greater than 101
-            System.out.println("Fetching records with condition...");
-            String sql = "SELECT id, first, last, age FROM Registration" +
-                    " WHERE id >= 101 ";
-            ResultSet rs = stmt.executeQuery(sql);
-            System.out.println("records with id > 101");
-            while(rs.next()){
-                //Display values
-                System.out.print("ID: " + rs.getInt("id"));
-                System.out.print(", Age: " + rs.getInt("age"));
-                System.out.print(", First: " + rs.getString("first"));
-                System.out.println(", Last: " + rs.getString("last"));
+        public static void deleteRecord () {
+            // Open a connection
+            try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+                 Statement stmt = conn.createStatement();
+            ) {
+                String sql = "DELETE FROM Registration " +
+                        "WHERE id = 101";
+                stmt.executeUpdate(sql);
+                ResultSet rs = stmt.executeQuery(QUERY);
+                System.out.println("Deleted record");
+                while (rs.next()) {
+                    //Display values
+                    System.out.print("ID: " + rs.getInt("id"));
+                    System.out.print(", Age: " + rs.getInt("age"));
+                    System.out.print(", First: " + rs.getString("first"));
+                    System.out.println(", Last: " + rs.getString("last"));
+                }
+                System.out.println();
+                rs.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
             }
-            rs.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
-    }
 
-    public static void prepareStatement() {
-        // Open a connection
-        try(Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
-            PreparedStatement ps = conn.prepareStatement(sqlPs);) {
+        public static void whereClause () {
+            // Open a connection
+            try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+                 Statement stmt = conn.createStatement();) {
 
-            // Select all records having ID equal or greater than 101
-            System.out.println();
-            System.out.println("Fetching records with prepared statement...");
-
-            ps.setInt(1, 101);
-            ps.setInt(2, 102);
-
-            // NOTEZ le try à l'intérieur du try
-            try (ResultSet rs = ps.executeQuery();) {
+                // Select all records having ID equal or greater than 101
+                System.out.println("Fetching records with condition...");
+                String sql = "SELECT id, first, last, age FROM Registration" +
+                        " WHERE id >= 101 ";
+                ResultSet rs = stmt.executeQuery(sql);
                 System.out.println("records with id > 101");
                 while (rs.next()) {
                     //Display values
-                    printResult(rs);
+                    System.out.print("ID: " + rs.getInt("id"));
+                    System.out.print(", Age: " + rs.getInt("age"));
+                    System.out.print(", First: " + rs.getString("first"));
+                    System.out.println(", Last: " + rs.getString("last"));
                 }
+                rs.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
             }
-        } catch (SQLException e) {
-            handleException(e);
+        }
+
+        public static void prepareStatement () {
+            // Open a connection
+            try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+                 PreparedStatement ps = conn.prepareStatement(sqlPs);) {
+
+                // Select all records having ID equal or greater than 101
+                System.out.println();
+                System.out.println("Fetching records with prepared statement...");
+
+                ps.setInt(1, 101);
+                ps.setInt(2, 102);
+
+                // NOTEZ le try à l'intérieur du try
+                try (ResultSet rs = ps.executeQuery();) {
+                    System.out.println("records with id > 101");
+                    while (rs.next()) {
+                        //Display values
+                        printResult(rs);
+                    }
+                }
+            } catch (SQLException e) {
+                handleException(e);
+            }
+        }
+
+        private static void printResult (ResultSet rs) throws SQLException {
+            System.out.print("ID: " + rs.getInt("id"));
+            System.out.print(", Age: " + rs.getInt("age"));
+            System.out.print(", First: " + rs.getString("first"));
+            System.out.println(", Last: " + rs.getString("last"));
+        }
+
+        private static void handleException (Exception exception){
+            if (exception instanceof SQLException) {
+                SQLException sqlException = (SQLException) exception;
+                System.out.println("Error Code: " + sqlException.getErrorCode());
+                System.out.println("SQL State: " + sqlException.getSQLState());
+            }
+            System.out.println("SQLException message: " + exception.getMessage());
+            System.out.println("Stacktrace: ");
+            exception.printStackTrace();
         }
     }
-
-    private static void printResult(ResultSet rs) throws SQLException {
-        System.out.print("ID: " + rs.getInt("id"));
-        System.out.print(", Age: " + rs.getInt("age"));
-        System.out.print(", First: " + rs.getString("first"));
-        System.out.println(", Last: " + rs.getString("last"));
-    }
-
-    private static void handleException(Exception exception) {
-        if (exception instanceof SQLException) {
-            SQLException sqlException = (SQLException) exception;
-            System.out.println("Error Code: " + sqlException.getErrorCode());
-            System.out.println("SQL State: " + sqlException.getSQLState());
-        }
-        System.out.println("SQLException message: " + exception.getMessage());
-        System.out.println("Stacktrace: ");
-        exception.printStackTrace();
-    }
-}

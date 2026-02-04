@@ -1,19 +1,19 @@
 package com.cal.modele;
 
 public class Etudiant {
-    private final long id;
-    private final String studentName;
+    private final int id;
+    private final String nom;
 
-    public Etudiant(long id, String studentName) {
+    public Etudiant(int id, String nom) {
         this.id = id;
-        this.studentName = studentName;
+        this.nom = nom;
     }
 
-    public long getId() {
+    public int getId() {
         return id;
     }
 
-    public String getStudentName() {
-        return studentName;
+    public String getNom() {
+        return nom;
     }
 }
